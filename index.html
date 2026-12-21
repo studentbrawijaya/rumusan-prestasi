@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Penghargaan DJBC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F172A;
+    --ink-2:#475569;
+    --ink-3:#94A3B8;
+    --bg:#F8FAFC;
+    --line:#E2E8F0;
+    --line-soft:#F1F5F9;
+    --teal:#0F766E;
+    --teal-deep:#0B5E58;
+    --teal-soft:#F0FDF4;
+    --green:#10B981;
+    --red:#EF4444;
+    --amber:#F59E0B;
+  }
+  *{box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+  body{padding:48px 20px 96px;-webkit-font-smoothing:antialiased}
+
+  .wrap{max-width:840px;margin:0 auto}
+
+  /* ---------- Header ---------- */
+  .header{margin-bottom:36px}
+  .title{
+    font-size:32px;font-weight:800;letter-spacing:-.035em;
+    line-height:1.15;margin-bottom:6px;
+  }
+  .subtitle{font-size:15px;color:var(--ink-2)}
+
+  /* ---------- Mode toggle ---------- */
+  .mode-toggle{
+    display:inline-flex;background:#E2E8F0;
+    border-radius:999px;padding:4px;gap:2px;
+    margin-bottom:40px;
+  }
+  .mode-toggle button{
+    padding:10px 22px;border:0;background:transparent;
+    border-radius:999px;font-size:13.5px;font-weight:700;
+    color:var(--ink-2);cursor:pointer;
+    transition:all .2s;white-space:nowrap;
+  }
+  .mode-toggle button.active{
+    background:#fff;color:var(--teal);
+    box-shadow:0 1px 4px rgba(0,0,0,.08);
+  }
+
+  /* ---------- Panels ---------- */
+  .panel{display:none}
+  .panel.active{display:block}
+
+  /* ---------- Sections ---------- */
+  .section{margin-bottom:44px}
+  .section-header{
+    display:flex;align-items:baseline;gap:14px;
+    margin-bottom:20px;
+  }
+  .section-num{
+    font-size:11px;font-weight:800;letter-spacing:.12em;
+    color:var(--teal);
+  }
+  .section-title{
+    font-size:18px;font-weight:700;letter-spacing:-.01em;
+    color:var(--ink);
+  }
+
+  /* ---------- Rows (for pill choices) ---------- */
+  .rows{
+    background:#fff;border-radius:16px;
+    padding:4px 20px;
+    border:1px solid var(--line);
+  }
+  .row{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding:14px 0;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .row:last-child{border-bottom:0}
+  .row-label{
+    font-size:13.5px;font-weight:500;
+    color:var(--ink);
+  }
+  .row-label small{
+    display:block;font-size:11.5px;
+    color:var(--ink-3);font-weight:400;
+    margin-top:2px;
+  }
+  .row-control{flex-shrink:0}
+
+  /* ---------- Pill choice group ---------- */
+  .choice-group{
+    display:inline-flex;background:#F1F5F9;
+    border-radius:999px;padding:3px;gap:2px;
+  }
+  .choice{
+    padding:6px 14px;border:0;background:transparent;
+    border-radius:999px;font-size:12.5px;font-weight:700;
+    color:var(--ink-2);cursor:pointer;
+    transition:all .15s;white-space:nowrap;
+  }
+  .choice.active{
+    background:#fff;color:var(--teal);
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+
+  /* ---------- Grid (for select fields) ---------- */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+  @media(max-width:560px){.grid-2{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{
+    font-size:12px;font-weight:600;
+    color:var(--ink-2);letter-spacing:.01em;
+  }
+  .field .hint{
+    font-size:11.5px;color:var(--ink-3);
+    line-height:1.45;
+  }
+  select,input[type=number],input[type=text]{
+    width:100%;padding:11px 14px;
+    border:1px solid var(--line);border-radius:10px;
+    font-size:14px;color:var(--ink);
+    background:#fff;font-family:inherit;
+    outline:none;transition:all .15s;
+  }
+  select:focus,input:focus{
+    border-color:var(--teal);
+    box-shadow:0 0 0 3px rgba(15,118,110,.1);
+  }
+
+  /* ---------- Flow ---------- */
+  .flow{
+    background:#fff;border-radius:16px;
+    padding:18px 20px;margin-bottom:16px;
+    border:1px solid var(--line);
+  }
+  .flow-title{
+    font-size:11px;font-weight:800;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-3);
+    margin-bottom:14px;
+  }
+  .flow-steps{
+    display:flex;flex-wrap:wrap;align-items:center;
+    gap:6px 8px;list-style:none;
+  }
+  .flow-step{
+    display:flex;align-items:center;gap:8px;
+    padding:6px 12px 6px 6px;
+    background:var(--teal-soft);
+    border-radius:999px;
+    font-size:12.5px;font-weight:600;color:var(--ink);
+  }
+  .flow-num{
+    width:20px;height:20px;border-radius:50%;
+    background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10.5px;font-weight:800;flex-shrink:0;
+  }
+  .flow-arrow{
+    color:var(--ink-3);font-size:14px;user-select:none;
+  }
+  .flow-note{
+    font-size:12px;color:var(--ink-3);
+    margin-top:12px;line-height:1.55;
+  }
+
+  /* ---------- Checkbox rows ---------- */
+  .checks{background:#fff;border-radius:16px;padding:4px 20px;border:1px solid var(--line)}
+  .check-row{
+    display:flex;align-items:flex-start;gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid var(--line-soft);
+    cursor:pointer;
+  }
+  .check-row:last-child{border-bottom:0}
+  .check-row input{
+    width:18px;height:18px;margin-top:1px;
+    accent-color:var(--teal);flex-shrink:0;
+  }
+  .check-body{flex:1}
+  .check-title{
+    font-size:13.5px;font-weight:500;color:var(--ink);
+    line-height:1.4;
+  }
+  .check-sub{
+    font-size:11.5px;color:var(--ink-3);
+    margin-top:2px;line-height:1.4;
+  }
+
+  /* ---------- Dimension block ---------- */
+  .dim{
+    background:#fff;border-radius:16px;
+    padding:20px;margin-bottom:14px;
+    border:1px solid var(--line);
+  }
+  .dim-head{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+  .dim-name{font-size:13.5px;font-weight:700;color:var(--ink)}
+  .dim-desc{font-size:12px;color:var(--ink-3);margin-bottom:12px}
+  .dim-checks{list-style:none;padding:0;margin:0}
+  .dim-checks li{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:6px 0;font-size:13px;color:var(--ink);
+    cursor:pointer;
+  }
+  .dim-checks input{
+    width:16px;height:16px;margin-top:2px;
+    accent-color:var(--teal);flex-shrink:0;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    padding:15px 28px;border:0;border-radius:12px;
+    background:var(--teal);color:#fff;
+    font-size:14.5px;font-weight:700;cursor:pointer;
+    transition:all .15s;width:100%;
+    letter-spacing:.01em;
+  }
+  .btn:hover{background:var(--teal-deep);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+
+  /* ---------- Result ---------- */
+  .result{
+    margin-top:20px;border-radius:20px;
+    padding:28px;
+    border:1px solid var(--line);
+    background:#fff;
+    scroll-margin-top:24px;
+  }
+  .result.off{display:none}
+  .result.ok{
+    background:var(--teal-soft);
+    border-color:#A7F3D0;
+  }
+  .result.bad{
+    background:#FEF2F2;
+    border-color:#FECACA;
+  }
+  .result.warn{
+    background:#FFFBEB;
+    border-color:#FDE68A;
+  }
+  .verdict-badge{
+    display:inline-block;padding:4px 12px;
+    border-radius:999px;font-size:10.5px;font-weight:800;
+    letter-spacing:.1em;text-transform:uppercase;
+  }
+  .verdict-badge.ok{background:var(--green);color:#fff}
+  .verdict-badge.bad{background:var(--red);color:#fff}
+  .verdict-badge.warn{background:var(--amber);color:#fff}
+
+  .verdict-title{
+    font-size:26px;font-weight:800;letter-spacing:-.03em;
+    margin:14px 0 6px;color:var(--ink);
+    line-height:1.2;
+  }
+  .verdict-subtitle{
+    font-size:14px;color:var(--ink-2);
+    margin-bottom:20px;
+  }
+
+  .progress{
+    height:6px;border-radius:999px;
+    background:rgba(15,23,42,.06);
+    overflow:hidden;margin-bottom:24px;
+  }
+  .progress i{
+    display:block;height:100%;
+    background:var(--teal);
+    border-radius:999px;
+    transition:width .4s ease;
+  }
+  .result.bad .progress i{background:var(--red)}
+  .result.warn .progress i{background:var(--amber)}
+
+  .check-list{
+    background:#fff;border-radius:14px;
+    padding:4px 16px;
+    border:1px solid rgba(15,23,42,.04);
+  }
+  .result-item{
+    display:flex;align-items:flex-start;gap:12px;
+    padding:11px 0;border-bottom:1px solid var(--line-soft);
+  }
+  .result-item:last-child{border-bottom:0}
+  .result-icon{
+    width:20px;height:20px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:800;color:#fff;
+    flex-shrink:0;margin-top:1px;
+  }
+  .result-icon.pass{background:var(--green)}
+  .result-icon.fail{background:var(--red)}
+  .result-body{flex:1}
+  .result-label{
+    font-size:13px;font-weight:600;color:var(--ink);
+    line-height:1.4;
+  }
+  .result-detail{
+    font-size:11.5px;color:var(--ink-3);
+    margin-top:2px;
+  }
+
+  .score-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);
+    gap:8px 24px;
+    margin-top:16px;padding:14px 16px;
+    background:rgba(15,23,42,.03);
+    border-radius:12px;
+  }
+  .score-item{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:12.5px;
+  }
+  .score-item span{color:var(--ink-2)}
+  .score-item strong{color:var(--ink);font-weight:700}
+
+  .note{
+    font-size:11.5px;color:var(--ink-3);
+    margin-top:16px;line-height:1.55;
+  }
+
+  .hidden{display:none!important}
+
+  /* ---------- Responsive ---------- */
+  @media(max-width:560px){
+    body{padding:28px 16px 80px}
+    .title{font-size:24px}
+    .row{flex-direction:column;align-items:flex-start;gap:10px}
+    .row-control{width:100%}
+    .choice-group{width:100%;justify-content:stretch}
+    .choice{flex:1;text-align:center}
+    .verdict-title{font-size:22px}
+    .result{padding:22px 18px}
+    .score-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <h1 class="title">Kalkulator Penghargaan DJBC</h1>
+    <p class="subtitle">Cek kepatuhan atau nilai kelayakan usulan penghargaan.</p>
+  </div>
+
+  <div class="mode-toggle">
+    <button class="active" data-tab="reg">Peraturan</button>
+    <button data-tab="rec">Rekomendasi</button>
+  </div>
+
+  <!-- ================= PERATURAN ================= -->
+  <section id="panel-reg" class="panel active">
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2 class="section-title">Identitas Usulan</h2>
+      </div>
+      <div class="rows" style="padding:20px">
+        <div class="grid-2">
+          <div class="field">
+            <label>Penerima</label>
+            <select id="reg_penerima" onchange="refreshRegJenis()">
+              <option value="pegawai">Pegawai</option>
+              <option value="tim">Tim</option>
+              <option value="unit">Unit Kerja</option>
+              <option value="eksternal">Pihak Eksternal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Jenis penghargaan</label>
+            <select id="reg_jenis" onchange="refreshRegLevel()">
+              <option value="baskara">Baskara Cakra</option>
+              <option value="bhakti">Bhakti Chandra</option>
+              <option value="piagam">Piagam Penghargaan</option>
+              <option value="tematik">Tematik</option>
+            </select>
+          </div>
+          <div class="field" id="reg_level_field">
+            <label>Tingkat</label>
+            <select id="reg_level">
+              <option value="nararya">Nararya (Eselon III)</option>
+              <option value="pratama">Pratama (Eselon II)</option>
+              <option value="utama">Utama (Eselon I)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Pemberi yang berwenang</label>
+            <select id="reg_pemberi">
+              <option value="ja">Pimpinan JA</option>
+              <option value="jpt">Pimpinan JPT Pratama</option>
+              <option value="dirjen">Dirjen</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2 class="section-title">Kepatuhan Disiplin & Kinerja</h2>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div class="row-label">Sedang proses pemeriksaan?</div>
+          <div class="row-control">
+            <div class="choice-group">
+              <button type="button" class="choice active" data-field="reg_inv" data-val="no">Tidak</button>
+              <button type="button" class="choice" data-field="reg_inv" data-val="yes">Ya</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Sedang menjalani hukuman disiplin?</div>
+          <div class="row-control">
+            <div class="choice-group">
+              <button type="button" class="choice active" data-field="reg_pun" data-val="no">Tidak</button>
+              <button type="button" class="choice" data-field="reg_pun" data-val="yes">Ya</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Dikenai hukuman disiplin tahun pengusulan?</div>
+          <div class="row-control">
+            <div class="choice-group">
+              <button type="button" class="choice active" data-field="reg_punYear" data-val="no">Tidak</button>
+              <button type="button" class="choice" data-field="reg_punYear" data-val="yes">Ya</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Pernah hukuman disiplin 2 tahun terakhir?</div>
+          <div class="row-control">
+            <div class="choice-group">
+              <button type="button" class="choice active" data-field="reg_pun2" data-val="no">Tidak</button>
+              <button type="button" class="choice" data-field="reg_pun2" data-val="yes">Ya</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">NKP tahun terakhir</div>
+          <div class="row-control">
+            <div class="choice-group">
+              <button type="button" class="choice active" data-field="reg_nkp" data-val="baik">Baik</button>
+              <button type="button" class="choice" data-field="reg_nkp" data-val="kurang">Di bawah Baik</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Ada fraud di unit?<small>Tahun pengusulan dan tahun sebelumnya</small></div>
+          <div class="row-control">
+            <div class="choice-group">
+              <button type="button" class="choice active" data-field="reg_fraud" data-val="no">Tidak</button>
+              <button type="button" class="choice" data-field="reg_fraud" data-val="yes">Ya</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Nilai kinerja organisasi unit</div>
+          <div class="row-control">
+            <div class="choice-group">
+              <button type="button" class="choice active" data-field="reg_nko" data-val="baik">Baik</button>
+              <button type="button" class="choice" data-field="reg_nko" data-val="kurang">Di bawah Baik</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <input type="hidden" id="reg_inv" value="no">
+      <input type="hidden" id="reg_pun" value="no">
+      <input type="hidden" id="reg_punYear" value="no">
+      <input type="hidden" id="reg_pun2" value="no">
+      <input type="hidden" id="reg_nkp" value="baik">
+      <input type="hidden" id="reg_fraud" value="no">
+      <input type="hidden" id="reg_nko" value="baik">
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2 class="section-title">Alur Pengajuan</h2>
+      </div>
+      <div class="flow">
+        <div class="flow-title">Alur yang seharusnya</div>
+        <ul class="flow-steps" id="flow_steps"></ul>
+        <div class="flow-note" id="flow_note"></div>
+      </div>
+      <div class="rows" id="flow_questions"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2 class="section-title">Dokumen Pendukung</h2>
+      </div>
+      <div class="checks">
+        <label class="check-row">
+          <input type="checkbox" id="doc_esai">
+          <div class="check-body">
+            <div class="check-title">Esai prestasi</div>
+            <div class="check-sub">Lampiran A untuk Baskara Cakra, Lampiran C untuk Bhakti Chandra</div>
+          </div>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="doc_disiplin">
+          <div class="check-body">
+            <div class="check-title">Surat keterangan disiplin</div>
+            <div class="check-sub">Lampiran B untuk Baskara Cakra, Lampiran D untuk Bhakti Chandra</div>
+          </div>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="doc_fraud">
+          <div class="check-body">
+            <div class="check-title">Surat pernyataan tidak ada fraud</div>
+            <div class="check-sub">Lampiran E, hanya untuk Unit Kerja</div>
+          </div>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="doc_tim">
+          <div class="check-body">
+            <div class="check-title">Surat tugas / nota dinas / keputusan pembentukan Tim</div>
+            <div class="check-sub">Hanya untuk Tim</div>
+          </div>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="doc_keputusan">
+          <div class="check-body">
+            <div class="check-title">Keputusan pemberian penghargaan (Lampiran H)</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <button class="btn" onclick="cekPeraturan()">Cek Kepatuhan & Alur</button>
+    <div id="reg_result" class="result off"></div>
+
+  </section>
+
+  <!-- ================= REKOMENDASI ================= -->
+  <section id="panel-rec" class="panel">
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2 class="section-title">Target Penghargaan</h2>
+      </div>
+      <div class="rows" style="padding:20px">
+        <div class="grid-2">
+          <div class="field">
+            <label>Penerima</label>
+            <select id="rec_penerima" onchange="refreshRecJenis()">
+              <option value="pegawai">Pegawai</option>
+              <option value="tim">Tim</option>
+              <option value="unit">Unit Kerja</option>
+              <option value="eksternal">Pihak Eksternal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Jenis penghargaan</label>
+            <select id="rec_jenis" onchange="refreshRecLevel()">
+              <option value="baskara">Baskara Cakra</option>
+              <option value="piagam">Piagam Penghargaan</option>
+            </select>
+          </div>
+          <div class="field" id="rec_level_field">
+            <label>Level yang dituju</label>
+            <select id="rec_level">
+              <option value="nararya">Nararya (Eselon III)</option>
+              <option value="pratama">Pratama (Eselon II)</option>
+              <option value="utama">Utama (Eselon I)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="rec_internal_block">
+      <div class="section">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2 class="section-title">Gate Kepatuhan Internal</h2>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <div class="row-label">Sedang proses pemeriksaan?</div>
+            <div class="row-control">
+              <div class="choice-group">
+                <button type="button" class="choice active" data-field="rec_inv" data-val="no">Tidak</button>
+                <button type="button" class="choice" data-field="rec_inv" data-val="yes">Ya</button>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-label">Sedang menjalani hukuman disiplin?</div>
+            <div class="row-control">
+              <div class="choice-group">
+                <button type="button" class="choice active" data-field="rec_pun" data-val="no">Tidak</button>
+                <button type="button" class="choice" data-field="rec_pun" data-val="yes">Ya</button>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-label">Pernah hukuman disiplin 5 tahun terakhir?</div>
+            <div class="row-control">
+              <div class="choice-group">
+                <button type="button" class="choice active" data-field="rec_pun5" data-val="no">Tidak</button>
+                <button type="button" class="choice" data-field="rec_pun5" data-val="yes">Ya</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <input type="hidden" id="rec_inv" value="no">
+        <input type="hidden" id="rec_pun" value="no">
+        <input type="hidden" id="rec_pun5" value="no">
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2 class="section-title">NKP 2 Tahun Terakhir</h2>
+        </div>
+        <div class="rows" style="padding:20px">
+          <div class="grid-2">
+            <div class="field">
+              <label>NKP tahun 1</label>
+              <input type="number" id="rec_nkp1" value="80" min="0" max="100">
+            </div>
+            <div class="field">
+              <label>NKP tahun 2</label>
+              <input type="number" id="rec_nkp2" value="82" min="0" max="100">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section hidden" id="rec_capaian_block">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2 class="section-title">Syarat Piagam</h2>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div class="row-label">Memiliki capaian prestasi 2 tahun terakhir?</div>
+          <div class="row-control">
+            <div class="choice-group">
+              <button type="button" class="choice active" data-field="rec_capaian" data-val="yes">Ya</button>
+              <button type="button" class="choice" data-field="rec_capaian" data-val="no">Tidak</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Esai tersedia?</div>
+          <div class="row-control">
+            <div class="choice-group">
+              <button type="button" class="choice active" data-field="rec_esai_piagam" data-val="yes">Ya</button>
+              <button type="button" class="choice" data-field="rec_esai_piagam" data-val="no">Tidak</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <input type="hidden" id="rec_capaian" value="yes">
+      <input type="hidden" id="rec_esai_piagam" value="yes">
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2 class="section-title">Dimensi Dampak</h2>
+      </div>
+
+      <div class="dim">
+        <div class="dim-head"><span class="dim-name">Relevansi</span></div>
+        <p class="dim-desc">Apakah dampak terkait fungsi kepabeanan dan cukai.</p>
+        <ul class="dim-checks">
+          <li><input type="checkbox" id="r1"><label for="r1">Dampak sesuai tugas dan fungsi DJBC</label></li>
+          <li><input type="checkbox" id="r2"><label for="r2">Menyentuh prioritas organisasi</label></li>
+          <li><input type="checkbox" id="r3"><label for="r3">Masalah spesifik dijelaskan</label></li>
+          <li><input type="checkbox" id="r4"><label for="r4">Hubungan sebab–akibat jelas</label></li>
+          <li><input type="checkbox" id="r5"><label for="r5">Ada target atau indikator</label></li>
+        </ul>
+      </div>
+
+      <div class="dim">
+        <div class="dim-head"><span class="dim-name">Skala</span></div>
+        <p class="dim-desc">Jangkauan tertinggi yang terverifikasi, ditambah bonus pelembagaan.</p>
+        <ul class="dim-checks">
+          <li><input type="checkbox" id="s_ja"><label for="s_ja">Dampak di unit kerja JA — bobot 1</label></li>
+          <li><input type="checkbox" id="s_jpt"><label for="s_jpt">Dampak di unit kerja JPT Pratama — bobot 2</label></li>
+          <li><input type="checkbox" id="s_madya"><label for="s_madya">Dampak di JPT Madya / Kemenkeu — bobot 3</label></li>
+          <li><input type="checkbox" id="s_nasional"><label for="s_nasional">Dampak tingkat nasional — bobot 4</label></li>
+          <li><input type="checkbox" id="s_internasional"><label for="s_internasional">Dampak tingkat internasional — bobot 5</label></li>
+          <li><input type="checkbox" id="s_kebijakan"><label for="s_kebijakan">Menjadi dasar kebijakan/SK/PMK — bonus +1</label></li>
+          <li><input type="checkbox" id="s_ekonomi"><label for="s_ekonomi">Nilai ekonomi/fiskal terukur — bonus +1</label></li>
+          <li><input type="checkbox" id="s_replikasi"><label for="s_replikasi">Direplikasi oleh unit lain — bonus +1</label></li>
+        </ul>
+      </div>
+
+      <div class="dim">
+        <div class="dim-head"><span class="dim-name">Kedalaman bukti</span></div>
+        <p class="dim-desc">Apakah klaim didukung bukti yang dapat diverifikasi.</p>
+        <ul class="dim-checks">
+          <li><input type="checkbox" id="b_data"><label for="b_data">Data terukur</label></li>
+          <li><input type="checkbox" id="b_testimoni"><label for="b_testimoni">Testimoni pihak ketiga</label></li>
+          <li><input type="checkbox" id="b_dokumen"><label for="b_dokumen">Dokumen pendukung</label></li>
+          <li><input type="checkbox" id="b_media"><label for="b_media">Rekaman foto/video atau liputan media</label></li>
+          <li><input type="checkbox" id="b_verif"><label for="b_verif">Diverifikasi pihak independen</label></li>
+        </ul>
+      </div>
+
+      <div class="dim">
+        <div class="dim-head"><span class="dim-name">Keberlanjutan</span></div>
+        <p class="dim-desc">Bukti bahwa dampak berlanjut, bukan kejadian sekali waktu.</p>
+        <ul class="dim-checks">
+          <li><input type="checkbox" id="k_6bulan"><label for="k_6bulan">Berjalan lebih dari 6 bulan</label></li>
+          <li><input type="checkbox" id="k_lembaga"><label for="k_lembaga">Ada dokumen pelembagaan</label></li>
+          <li><input type="checkbox" id="k_pj"><label for="k_pj">Ada penanggung jawab tetap</label></li>
+          <li><input type="checkbox" id="k_anggaran"><label for="k_anggaran">Ada anggaran rutin</label></li>
+          <li><input type="checkbox" id="k_monitor"><label for="k_monitor">Ada monitoring/evaluasi berkala</label></li>
+          <li><input type="checkbox" id="k_replikasi"><label for="k_replikasi">Direplikasi ke unit lain</label></li>
+        </ul>
+      </div>
+
+      <div class="dim">
+        <div class="dim-head"><span class="dim-name">Kontribusi spesifik</span></div>
+        <p class="dim-desc">Apakah peran pihak yang dinominasikan menentukan hasil.</p>
+        <ul class="dim-checks">
+          <li><input type="checkbox" id="c_eksplisit"><label for="c_eksplisit">Peran disebut eksplisit</label></li>
+          <li><input type="checkbox" id="c_unik"><label for="c_unik">Peran unik/esensial</label></li>
+          <li><input type="checkbox" id="c_bukti"><label for="c_bukti">Ada bukti keterlibatan</label></li>
+          <li><input type="checkbox" id="c_bagi"><label for="c_bagi">Ada pembagian peran yang jelas</label></li>
+          <li><input type="checkbox" id="c_kritis"><label for="c_kritis">Kontribusi kritis terhadap hasil</label></li>
+        </ul>
+      </div>
+    </div>
+
+    <button class="btn" onclick="hitungKelayakan()">Nilai Kelayakan</button>
+    <div id="rec_result" class="result off"></div>
+
+  </section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const val = id => $(id).value;
+const num = id => parseFloat($(id).value) || 0;
+
+/* ===== Tabs ===== */
+document.querySelectorAll('.mode-toggle button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.mode-toggle button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    $('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ===== Pill choice handler ===== */
+document.querySelectorAll('.choice').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const group = btn.parentNode;
+    group.querySelectorAll('.choice').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.field).value = btn.dataset.val;
+  });
+});
+
+/* ===== Scroll helper ===== */
+function scrollTo(id){
+  setTimeout(()=>$(id).scrollIntoView({behavior:'smooth',block:'start'}), 50);
+}
+
+/* ===== Refresh reg jenis & level ===== */
+function refreshRegJenis(){
+  const penerima = val('reg_penerima');
+  const jenisSel = $('reg_jenis');
+  const current = jenisSel.value;
+  let opts = [];
+  if(penerima === 'pegawai'){
+    opts = [
+      {v:'baskara', t:'Baskara Cakra'},
+      {v:'bhakti', t:'Bhakti Chandra'},
+      {v:'piagam', t:'Piagam Penghargaan'},
+      {v:'tematik', t:'Tematik'}
+    ];
+  } else {
+    opts = [
+      {v:'bhakti', t:'Bhakti Chandra'},
+      {v:'piagam', t:'Piagam Penghargaan'},
+      {v:'tematik', t:'Tematik'}
+    ];
+  }
+  jenisSel.innerHTML = opts.map(o=>`<option value="${o.v}">${o.t}</option>`).join('');
+  if(opts.some(o=>o.v===current)) jenisSel.value = current;
+  refreshRegLevel();
+}
+
+function refreshRegLevel(){
+  const jenis = val('reg_jenis');
+  const level = val('reg_level');
+  const showLevel = jenis !== 'piagam' && jenis !== 'tematik';
+  $('reg_level_field').classList.toggle('hidden', !showLevel);
+  renderFlow(jenis, level);
+  renderFlowQuestions(jenis, level);
+}
+
+function renderFlow(jenis, level){
+  const steps = [], note = [];
+  if(jenis === 'baskara' || jenis === 'bhakti'){
+    if(level === 'utama'){
+      steps.push('Pimpinan JPT Pratama','Pejabat kepegawaian JPT Madya','Tim Penilai Kinerja','Berita acara','Dirjen');
+      note.push('Tim Penilai Kinerja dibentuk Dirjen setiap tahun anggaran.');
+    } else {
+      steps.push('Pimpinan unit / atasan langsung / pihak lain','Tim Penghargaan','Berita acara','Pimpinan JPT Pratama / JA');
+      note.push('Tim Penghargaan dibentuk setiap tahun anggaran, jumlah anggota ganjil.');
+    }
+  } else if(jenis === 'piagam'){
+    steps.push('Inisiasi mandiri / usulan resmi','Pimpinan unit / Dirjen','Tim Penghargaan atau Tim Penilai Kinerja','Berita acara','Pemberi yang berwenang');
+    note.push('Piagam adalah jalur fallback bagi yang tidak memenuhi Pasal 10 dan 11 ayat (1).');
+  } else if(jenis === 'tematik'){
+    steps.push('Pihak penyelenggara tertentu','Tema / kegiatan tertentu','Maks. 1 kali per tahun anggaran');
+    note.push('Tematik diselenggarakan untuk tema atau kegiatan tertentu.');
+  }
+  $('flow_steps').innerHTML = steps.map((s,i)=>
+    `<li class="flow-step"><span class="flow-num">${i+1}</span>${s}</li>` +
+    (i < steps.length-1 ? '<li class="flow-arrow">→</li>' : '')
+  ).join('');
+  $('flow_note').textContent = note.join(' ');
+}
+
+function renderFlowQuestions(jenis, level){
+  const c = $('flow_questions');
+  const items = [];
+  if(jenis === 'baskara' || jenis === 'bhakti'){
+    if(level === 'utama'){
+      items.push({id:'q_usulan', label:'Usulan sudah disampaikan ke pejabat kepegawaian JPT Madya?'});
+      items.push({id:'q_tim', label:'Sudah dibahas dalam Tim Penilai Kinerja?'});
+      items.push({id:'q_ba', label:'Berita acara penilaian sudah dibuat?'});
+      items.push({id:'q_keputusan', label:'Dirjen sudah menerima berita acara?'});
+    } else {
+      items.push({id:'q_usulan', label:'Usulan sudah diteruskan pimpinan unit / atasan / pihak lain?'});
+      items.push({id:'q_tim', label:'Sudah diperiksa dan diteliti Tim Penghargaan?'});
+      items.push({id:'q_ba', label:'Berita acara penilaian sudah dibuat?'});
+      items.push({id:'q_keputusan', label:'Berita acara sudah disampaikan ke pimpinan JPT Pratama / JA?'});
+    }
+  } else if(jenis === 'piagam'){
+    items.push({id:'q_inisiasi', label:'Ada inisiasi mandiri atau usulan resmi?'});
+    items.push({id:'q_tim', label:'Tim sudah memeriksa usulan (jika diperintahkan)?'});
+    items.push({id:'q_ba', label:'Berita acara penilaian sudah dibuat?'});
+    items.push({id:'q_keputusan', label:'Pemberi yang berwenang sudah menerima hasilnya?'});
+  } else if(jenis === 'tematik'){
+    items.push({id:'q_tema', label:'Tema atau kegiatan spesifik sudah ditetapkan?'});
+    items.push({id:'q_kuota', label:'Kuota 1 kali per tahun anggaran masih tersedia?'});
+  }
+
+  c.innerHTML = items.map(it=>`
+    <div class="row">
+      <div class="row-label">${it.label}</div>
+      <div class="row-control">
+        <div class="choice-group">
+          <button type="button" class="choice active" data-field="${it.id}" data-val="yes">Ya</button>
+          <button type="button" class="choice" data-field="${it.id}" data-val="no">Tidak</button>
+        </div>
+      </div>
+    </div>
+    <input type="hidden" id="${it.id}" value="yes">
+  `).join('');
+
+  c.querySelectorAll('.choice').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const group = btn.parentNode;
+      group.querySelectorAll('.choice').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      $(btn.dataset.field).value = btn.dataset.val;
+    });
+  });
+}
+
+/* ===== Cek Peraturan ===== */
+function cekPeraturan(){
+  const penerima = val('reg_penerima'), jenis = val('reg_jenis');
+  const level = val('reg_level'), pemberi = val('reg_pemberi');
+  const inv = val('reg_inv')==='yes', pun = val('reg_pun')==='yes';
+  const punYear = val('reg_punYear')==='yes', pun2 = val('reg_pun2')==='yes';
+  const nkp = val('reg_nkp'), fraud = val('reg_fraud')==='yes';
+  const nko = val('reg_nko');
+
+  const docEsai = $('doc_esai').checked;
+  const docDisiplin = $('doc_disiplin').checked;
+  const docFraud = $('doc_fraud').checked;
+  const docTim = $('doc_tim').checked;
+  const docKeputusan = $('doc_keputusan').checked;
+
+  const checks = [];
+  const add = (label, pass, detail) => checks.push({label, pass, detail});
+
+  add('Tidak sedang dalam proses pemeriksaan', !inv, inv ? 'Sedang diperiksa' : 'Bersih');
+  add('Tidak sedang menjalani hukuman disiplin', !pun, pun ? 'Sedang menjalani' : 'Bersih');
+  add('Tidak dikenai hukuman disiplin pada tahun pengusulan', !punYear, punYear ? 'Dikenai' : 'Bersih');
+
+  if(jenis === 'baskara'){
+    add('Baskara Cakra hanya untuk Pegawai', penerima === 'pegawai', penerima);
+    add('Tidak pernah hukuman disiplin 2 tahun terakhir', !pun2, pun2 ? 'Ada riwayat' : 'Bersih');
+    add('NKP Baik', nkp === 'baik', nkp === 'baik' ? 'Baik' : 'Di bawah Baik');
+    add('Pemberi sesuai tingkat',
+        (level==='utama' && pemberi==='dirjen') || (level!=='utama' && pemberi!=='dirjen'),
+        level + ' → ' + pemberi);
+  }
+  if(jenis === 'bhakti'){
+    if(penerima === 'pegawai'){
+      add('Bhakti Chandra Pegawai: NKP Baik', nkp === 'baik', nkp);
+    }
+    if(penerima === 'tim'){
+      add('Tim dibentuk dengan surat tugas / nota dinas / keputusan', docTim, docTim ? 'Ada' : 'Belum ada');
+      add('Anggota Tim: NKP Baik', nkp === 'baik', nkp);
+    }
+    if(penerima === 'unit'){
+      add('Unit tidak memiliki fraud', !fraud, fraud ? 'Ada fraud' : 'Bersih');
+      add('Nilai kinerja organisasi: Baik', nko === 'baik', nko);
+    }
+    add('Pemberi sesuai tingkat',
+        (level==='utama' && pemberi==='dirjen') || (level!=='utama' && pemberi!=='dirjen'),
+        level + ' → ' + pemberi);
+  }
+  if(jenis === 'piagam'){
+    add('Piagam butuh capaian prestasi 2 tahun terakhir', true, 'Wajib');
+    add('Esai tersedia', docEsai, docEsai ? 'Ada' : 'Belum ada');
+  }
+  if(jenis === 'tematik'){
+    add('Tematik untuk tema/kegiatan tertentu', true, 'Wajib');
+    add('Maks. 1 kali per tahun anggaran', true, 'Cek kuota');
+  }
+
+  if(jenis === 'baskara' || jenis === 'bhakti'){
+    add('Usulan sudah diteruskan pihak berwenang', val('q_usulan')==='yes', val('q_usulan')==='yes' ? 'Sudah' : 'Belum');
+    add('Sudah diperiksa Tim yang sesuai', val('q_tim')==='yes', val('q_tim')==='yes' ? 'Sudah' : 'Belum');
+    add('Berita acara penilaian sudah dibuat', val('q_ba')==='yes', val('q_ba')==='yes' ? 'Sudah' : 'Belum');
+    add('Berita acara disampaikan ke pejabat berwenang', val('q_keputusan')==='yes', val('q_keputusan')==='yes' ? 'Sudah' : 'Belum');
+  }
+  if(jenis === 'piagam'){
+    add('Ada inisiasi mandiri atau usulan resmi', val('q_inisiasi')==='yes', val('q_inisiasi')==='yes' ? 'Ada' : 'Belum');
+    add('Tim sudah memeriksa usulan', val('q_tim')==='yes', val('q_tim')==='yes' ? 'Sudah' : 'Belum');
+    add('Berita acara penilaian sudah dibuat', val('q_ba')==='yes', val('q_ba')==='yes' ? 'Sudah' : 'Belum');
+    add('Pemberi berwenang sudah menerima hasilnya', val('q_keputusan')==='yes', val('q_keputusan')==='yes' ? 'Sudah' : 'Belum');
+  }
+  if(jenis === 'tematik'){
+    add('Tema atau kegiatan spesifik sudah ditetapkan', val('q_tema')==='yes', val('q_tema')==='yes' ? 'Sudah' : 'Belum');
+    add('Kuota masih tersedia', val('q_kuota')==='yes', val('q_kuota')==='yes' ? 'Tersedia' : 'Penuh');
+  }
+
+  add('Esai prestasi tersedia', docEsai, docEsai ? 'Ada' : 'Belum');
+  add('Surat keterangan disiplin tersedia', docDisiplin, docDisiplin ? 'Ada' : 'Belum');
+  if(penerima === 'unit'){
+    add('Surat pernyataan tidak ada fraud tersedia', docFraud, docFraud ? 'Ada' : 'Belum');
+  }
+  add('Keputusan pemberian tersedia', docKeputusan, docKeputusan ? 'Ada' : 'Belum');
+
+  const lulus = checks.filter(c => c.pass).length;
+  const total = checks.length;
+  const semuaLulus = lulus === total;
+  const pct = Math.round((lulus/total)*100);
+
+  const box = $('reg_result');
+  box.className = 'result ' + (semuaLulus ? 'ok' : 'bad');
+  box.classList.remove('off');
+
+  box.innerHTML = `
+    <span class="verdict-badge ${semuaLulus?'ok':'bad'}">${semuaLulus?'MEMENUHI':'BELUM MEMENUHI'}</span>
+    <div class="verdict-title">${semuaLulus ? 'Semua kriteria lulus' : 'Ada yang perlu dilengkapi'}</div>
+    <div class="verdict-subtitle">${lulus} dari ${total} kriteria lulus</div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="check-list">
+      ${checks.map(c => `
+        <div class="result-item">
+          <div class="result-icon ${c.pass?'pass':'fail'}">${c.pass?'✓':'×'}</div>
+          <div class="result-body">
+            <div class="result-label">${c.label}</div>
+            <div class="result-detail">${c.detail}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <p class="note">Alur mengikuti Pasal 18–21 PER-12/BC/2025. Berita acara penilaian wajib (Lampiran G).</p>`;
+
+  scrollTo('reg_result');
+}
+
+/* ===== REKOMENDASI ===== */
+function refreshRecJenis(){
+  const penerima = val('rec_penerima');
+  const jenisSel = $('rec_jenis');
+  const current = jenisSel.value;
+  let opts = [];
+  if(penerima === 'pegawai'){
+    opts = [{v:'baskara', t:'Baskara Cakra'}, {v:'piagam', t:'Piagam Penghargaan'}];
+  } else {
+    opts = [{v:'bhakti', t:'Bhakti Chandra'}, {v:'piagam', t:'Piagam Penghargaan'}];
+  }
+  jenisSel.innerHTML = opts.map(o=>`<option value="${o.v}">${o.t}</option>`).join('');
+  if(opts.some(o=>o.v===current)) jenisSel.value = current;
+  refreshRecLevel();
+}
+
+function refreshRecLevel(){
+  const jenis = val('rec_jenis');
+  const penerima = val('rec_penerima');
+  const isPiagam = jenis === 'piagam';
+  const isEksternal = penerima === 'eksternal';
+  $('rec_level_field').classList.toggle('hidden', isPiagam);
+  $('rec_internal_block').classList.toggle('hidden', isEksternal || isPiagam);
+  $('rec_capaian_block').classList.toggle('hidden', !isPiagam);
+}
+
+function countChecked(ids){
+  return ids.reduce((acc,id) => acc + ($(id).checked ? 1 : 0), 0);
+}
+
+function skorSkala(){
+  let base = 0;
+  if($('s_ja').checked) base = Math.max(base, 1);
+  if($('s_jpt').checked) base = Math.max(base, 2);
+  if($('s_madya').checked) base = Math.max(base, 3);
+  if($('s_nasional').checked) base = Math.max(base, 4);
+  if($('s_internasional').checked) base = Math.max(base, 5);
+  let bonus = 0;
+  if($('s_kebijakan').checked) bonus += 1;
+  if($('s_ekonomi').checked) bonus += 1;
+  if($('s_replikasi').checked) bonus += 1;
+  return {score: Math.min(5, base + bonus), base, bonus};
+}
+
+const SYARAT = {
+  nararya: {dampak: 2.0, skalaBase: 1, nkpMin: 70, nkpAvgMin: 0, nkpNaik: false},
+  pratama: {dampak: 3.0, skalaBase: 2, nkpMin: 70, nkpAvgMin: 80, nkpNaik: true},
+  utama:   {dampak: 4.0, skalaBase: 3, nkpMin: 70, nkpAvgMin: 90, nkpNaik: true}
+};
+const LEVEL_LABEL = {nararya:'Nararya', pratama:'Pratama', utama:'Utama'};
+
+function hitungKelayakan(){
+  const penerima = val('rec_penerima');
+  const jenis = val('rec_jenis');
+  const level = val('rec_level');
+  const isEksternal = penerima === 'eksternal';
+  const isPiagam = jenis === 'piagam';
+
+  const relevansi = countChecked(['r1','r2','r3','r4','r5']);
+  const skala = skorSkala();
+  const bukti = countChecked(['b_data','b_testimoni','b_dokumen','b_media','b_verif']);
+  const keberlanjutan = Math.min(5, countChecked(['k_6bulan','k_lembaga','k_pj','k_anggaran','k_monitor','k_replikasi']));
+  const kontribusi = countChecked(['c_eksplisit','c_unik','c_bukti','c_bagi','c_kritis']);
+  const dAvg = (relevansi + skala.score + bukti + keberlanjutan + kontribusi) / 5;
+
+  const checks = [];
+  const add = (label, pass, detail) => checks.push({label, pass, detail});
+
+  if(!isEksternal && !isPiagam){
+    add('Tidak sedang diperiksa', val('rec_inv')!=='yes', val('rec_inv')==='yes' ? 'Sedang proses' : 'Bersih');
+    add('Tidak sedang menjalani hukuman disiplin', val('rec_pun')!=='yes', val('rec_pun')==='yes' ? 'Sedang menjalani' : 'Bersih');
+    add('Tidak ada hukuman disiplin 5 tahun terakhir', val('rec_pun5')!=='yes', val('rec_pun5')==='yes' ? 'Ada riwayat' : 'Bersih');
+  }
+
+  if(!isPiagam){
+    const syarat = SYARAT[level];
+    add('Skor dampak ≥ ' + syarat.dampak.toFixed(1), dAvg >= syarat.dampak, 'Skor ' + dAvg.toFixed(2));
+    const skalaLabel = skala.base === 0 ? 'tidak ada' :
+                       skala.base === 1 ? 'unit JA' :
+                       skala.base === 2 ? 'unit JPT Pratama' :
+                       skala.base === 3 ? 'JPT Madya/Kemenkeu' :
+                       skala.base === 4 ? 'nasional' : 'internasional';
+    const minLabel = syarat.skalaBase === 1 ? 'unit JA' :
+                     syarat.skalaBase === 2 ? 'unit JPT Pratama' : 'JPT Madya/Kemenkeu';
+    add('Skala minimal ' + minLabel, skala.base >= syarat.skalaBase, 'Skala: ' + skalaLabel);
+  }
+
+  if(!isEksternal && !isPiagam){
+    const nkp1 = num('rec_nkp1'), nkp2 = num('rec_nkp2');
+    const nkpAvg = (nkp1 + nkp2) / 2;
+    const syarat = SYARAT[level];
+    add('NKP ≥ ' + syarat.nkpMin + ' di kedua tahun', nkp1 >= syarat.nkpMin && nkp2 >= syarat.nkpMin, 'NKP ' + nkp1 + '→' + nkp2);
+    if(syarat.nkpAvgMin > 0) add('Rata-rata NKP ≥ ' + syarat.nkpAvgMin, nkpAvg >= syarat.nkpAvgMin, 'Rata-rata ' + nkpAvg.toFixed(1));
+    if(syarat.nkpNaik) add('NKP meningkat', nkp2 > nkp1, nkp2 > nkp1 ? 'Naik' : 'Tidak naik');
+  }
+
+  if(isPiagam){
+    add('Capaian prestasi 2 tahun terakhir', val('rec_capaian')==='yes', val('rec_capaian')==='yes' ? 'Ada' : 'Tidak ada');
+    add('Esai tersedia', val('rec_esai_piagam')==='yes', val('rec_esai_piagam')==='yes' ? 'Ada' : 'Tidak ada');
+    if(isEksternal) add('Skor dampak ≥ 2,0', dAvg >= 2.0, 'Skor ' + dAvg.toFixed(2));
+  }
+
+  const lulus = checks.filter(c => c.pass).length;
+  const total = checks.length;
+  const semuaLulus = lulus === total;
+  const pct = Math.round((lulus/total)*100);
+
+  let targetLabel;
+  if(isPiagam) targetLabel = 'Piagam Penghargaan';
+  else {
+    const nama = jenis === 'baskara' ? 'Baskara Cakra' : 'Bhakti Chandra';
+    targetLabel = nama + ' ' + LEVEL_LABEL[level];
+  }
+
+  let saranLevel = null;
+  if(!semuaLulus && !isPiagam){
+    for(const lv of ['utama','pratama','nararya']){
+      const s = SYARAT[lv];
+      let ok = dAvg >= s.dampak && skala.base >= s.skalaBase;
+      if(!isEksternal){
+        const nkp1 = num('rec_nkp1'), nkp2 = num('rec_nkp2');
+        const nkpAvg = (nkp1 + nkp2) / 2;
+        if(nkp1 < s.nkpMin || nkp2 < s.nkpMin) ok = false;
+        if(s.nkpAvgMin > 0 && nkpAvg < s.nkpAvgMin) ok = false;
+        if(s.nkpNaik && !(nkp2 > nkp1)) ok = false;
+        if(val('rec_inv')==='yes' || val('rec_pun')==='yes' || val('rec_pun5')==='yes') ok = false;
+      }
+      if(ok){ saranLevel = lv; break; }
+    }
+  }
+
+  const box = $('rec_result');
+  box.className = 'result ' + (semuaLulus ? 'ok' : 'bad');
+  box.classList.remove('off');
+
+  const badgeText = semuaLulus ? 'LAYAK' : 'BELUM LAYAK';
+  const titleText = semuaLulus ? `Layak untuk ${targetLabel}` : `Belum layak untuk ${targetLabel}`;
+  const namaDasar = jenis === 'baskara' ? 'Baskara Cakra' : jenis === 'bhakti' ? 'Bhakti Chandra' : 'Piagam';
+
+  box.innerHTML = `
+    <span class="verdict-badge ${semuaLulus?'ok':'bad'}">${badgeText}</span>
+    <div class="verdict-title">${titleText}</div>
+    <div class="verdict-subtitle">${lulus} dari ${total} kriteria lulus</div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="check-list">
+      ${checks.map(c => `
+        <div class="result-item">
+          <div class="result-icon ${c.pass?'pass':'fail'}">${c.pass?'✓':'×'}</div>
+          <div class="result-body">
+            <div class="result-label">${c.label}</div>
+            <div class="result-detail">${c.detail}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="score-grid">
+      <div class="score-item"><span>Relevansi</span><strong>${relevansi}/5</strong></div>
+      <div class="score-item"><span>Skala basis</span><strong>${skala.base}/5</strong></div>
+      <div class="score-item"><span>Skala bonus</span><strong>+${skala.bonus}</strong></div>
+      <div class="score-item"><span>Skala total</span><strong>${skala.score}/5</strong></div>
+      <div class="score-item"><span>Kedalaman bukti</span><strong>${bukti}/5</strong></div>
+      <div class="score-item"><span>Keberlanjutan</span><strong>${keberlanjutan}/5</strong></div>
+      <div class="score-item"><span>Kontribusi</span><strong>${kontribusi}/5</strong></div>
+      <div class="score-item"><span>Rata-rata dampak</span><strong>${dAvg.toFixed(2)}/5</strong></div>
+    </div>
+    ${!semuaLulus && saranLevel && saranLevel !== level ? 
+      `<p class="note"><strong>Saran:</strong> ${namaDasar} ${LEVEL_LABEL[saranLevel]} kemungkinan masih dapat dipenuhi.</p>` : ''}
+    ${!semuaLulus && !saranLevel && !isPiagam ? 
+      `<p class="note">Belum ada level yang terpenuhi.</p>` : ''}
+    <p class="note">Ambang dampak: ≥2,0 Nararya; ≥3,0 Pratama; ≥4,0 Utama.</p>`;
+
+  scrollTo('rec_result');
+}
+
+/* ===== Init ===== */
+refreshRegJenis();
+refreshRecJenis();
+</script>
+</body>
+</html>
